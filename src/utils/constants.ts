@@ -1,18 +1,18 @@
 /**
- * App-wide constants for the AI Bedroom Alarm App.
+ * App-wide constants for the AI Bathroom Alarm App.
+ * The alarm stops when the phone camera detects a BATHROOM environment.
  */
 
 /**
- * Minimum confidence (0–1) for a SINGLE bedroom object to trigger detection.
- * Lower = easier to detect. 0.30 means "I'm 30% sure this is a bedroom object".
+ * Minimum confidence (0–1) for a SINGLE bathroom object to trigger detection.
  */
-export const BEDROOM_CONFIDENCE_THRESHOLD = 0.30;
+export const BEDROOM_CONFIDENCE_THRESHOLD = 0.25;
 
 /**
- * Cumulative bedroom score across top-5 predictions needed to win via voting.
- * e.g. "lampshade" 20% + "pillow" 18% = 38% → detected
+ * Cumulative bathroom score across top-5 predictions needed to win via voting.
+ * e.g. "toilet seat" 20% + "washbasin" 18% = 38% → detected
  */
-export const BEDROOM_VOTE_THRESHOLD = 0.35;
+export const BEDROOM_VOTE_THRESHOLD = 0.30;
 
 /** How often (ms) to run AI inference on camera frames */
 export const DETECTION_INTERVAL_MS = 500;
@@ -21,66 +21,36 @@ export const DETECTION_INTERVAL_MS = 500;
 export const ALARMS_STORAGE_KEY = '@bedroom_alarm_list';
 
 /**
- * EXACT MobileNet/ImageNet class name SUBSTRINGS for bedroom detection.
- * Verified from @tensorflow-models/mobilenet imagenet_classes.js.
- * Match is case-insensitive .includes() — so "pillow" matches "pillow".
- *
- * ⚠️  Do NOT add generic words like "curtain" that also match bathroom items
- *     (e.g. "shower curtain"). Use specific names only.
+ * BATHROOM class substrings — verified from MobileNet/ImageNet imagenet_classes.js.
+ * These are the objects that will trigger alarm dismissal.
+ * From live logs: toilet tissue scored 40-56%, toilet seat 13-35%, washbasin 14-20%!
  */
 export const BEDROOM_CLASSES: string[] = [
-    // Bedding / sleeping items
-    'pillow',           // 740  – "pillow"
-    'quilt',            // 750  – "quilt, comforter, comfort, puff"
-    'studio couch',     // 831  – "studio couch, day bed"
-    'four-poster',      // 585  – "four-poster" (classic bed frame)
-    'bunk',             // 107  – "bunk, bunk bed"
-    'crib',             // 471  – "crib, cot"
-    'cradle',           // 765  – "cradle"
-    'sleeping bag',     // 797  – "sleeping bag"
-
-    // Bedroom furniture
-    'wardrobe',         // 993  – "wardrobe, closet, press"
-    'chest',            // 471  – "chest" (of drawers) — NOTE: not "medicine chest" (excluded below)
-    'chiffonier',       //       – "chiffonier, commode"
-    'rocking chair',    //       – "rocking chair, rocker"
-
-    // Bedroom lighting
-    'table lamp',       // 846  – "table lamp"
-    'lampshade',        // 707  – "lampshade, lamp shade"
-    'lamp shade',       //       – alternate label format
-    'candle',           //       – "candle, taper, wax light"
-
-    // Other bedroom-specific items
-    'teddy',            // 850  – "teddy, teddy bear"
-    'window shade',     // 905  – "window shade"
-    'mosquito net',     // 713  – "mosquito net"
-    'cushion',          // 520  – "cushion"
+    // Core bathroom fixtures
+    'toilet',           // "toilet seat", "toilet tissue, toilet paper, bathroom tissue"
+    'washbasin',        // "washbasin, handbasin, washbowl, lavabo, wash-hand basin"
+    'handbasin',
+    'washbowl',
+    'lavabo',
+    'bathtub',          // "bathtub, bathing tub, bath, tub"
+    'bathing tub',
+    'shower curtain',   // "shower curtain"
+    'soap dispenser',   // "soap dispenser"
+    'plunger',          // "plunger, plumber's helper"
+    'medicine chest',   // "medicine chest, medicine cabinet"
+    'toothbrush',       // "toothbrush" — common bathroom object
+    'tub, vat',         // "tub, vat"
+    'paper towel',      // "paper towel"
+    'swab',             // "swab, swob, mop"
 ];
 
 /**
- * Substrings that explicitly EXCLUDE a prediction from bedroom scoring,
- * even if it also matches a BEDROOM_CLASSES keyword.
- * (e.g. "medicine chest" matches "chest" but IS NOT a bedroom indicator)
+ * Objects that must NEVER trigger the bathroom detection
+ * (bedroom items, kitchen items, etc.)
  */
 export const BEDROOM_EXCLUSIONS: string[] = [
-    // Bathroom objects (must never trigger bedroom detection)
-    'toilet',
-    'bathtub',
-    'bathing tub',
-    'washbasin',
-    'handbasin',
-    'wash-hand basin',
-    'lavabo',
-    'washbowl',
-    'shower curtain',   // NOT a bedroom curtain
-    'soap',
-    'plunger',
-    'towel rack',
-    'paper towel',
-
-    // Ambiguous objects that should be excluded
-    'medicine chest',    // "medicine chest, medicine cabinet" — not bedroom chest-of-drawers
+    // Nothing should be excluded for bathroom detection by default
+    // Add items here if false positives appear
 ];
 
 /**

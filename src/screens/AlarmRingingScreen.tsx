@@ -3,7 +3,7 @@
  *   1. Plays a looping alarm sound at max volume
  *   2. Shows live camera preview
  *   3. Runs MobileNet AI inference every 500ms
- *   4. Dismisses only when bedroom is detected with >80% confidence
+ *   4. Dismisses only when bathroom is detected with >25% confidence
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -149,7 +149,7 @@ export default function AlarmRingingScreen() {
         console.error('[AlarmRinging] Initialization error:', error);
         if (isMounted) {
           setDetectionState('error');
-          setDetectionLabel('AI error – point at bedroom');
+          setDetectionLabel('AI error – point at bathroom');
         }
       }
     };
@@ -216,7 +216,7 @@ export default function AlarmRingingScreen() {
         </Animated.Text>
 
         <Animated.Text style={[styles.instructionText, { opacity: ringOpacity }]}>
-          Show your bedroom{'\n'}to stop the alarm
+          Show your bathroom{'\n'}to stop the alarm
         </Animated.Text>
 
         {/* Detection status badge */}
@@ -253,7 +253,7 @@ export default function AlarmRingingScreen() {
               />
             </View>
             <Text style={styles.confidenceLabel}>
-              {(confidence * 100).toFixed(1)}% bedroom score
+              {(confidence * 100).toFixed(1)}% bathroom score
             </Text>
           </View>
         )}
@@ -289,7 +289,7 @@ export default function AlarmRingingScreen() {
           ]}
         >
           <Text style={styles.successIcon}>✅</Text>
-          <Text style={styles.successTitle}>Bedroom Detected!</Text>
+          <Text style={styles.successTitle}>Bathroom Detected!</Text>
           <Text style={styles.successSubtitle}>Good morning 🌅</Text>
         </Animated.View>
       </Animated.View>
