@@ -89,7 +89,7 @@ export default function AlarmRingingScreen() {
     // Navigate home after a short celebratory delay
     setTimeout(() => {
       navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
-    }, 2200);
+    }, 3000);
   }, [navigation, successOpacity, successScale, ringOpacity]);
 
   /** Run one inference cycle using a captured JPEG from the camera */

@@ -6,12 +6,16 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Platform,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
+  TouchableWithoutFeedback,
+  Keyboard,
   View,
 } from 'react-native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
@@ -37,6 +41,7 @@ export default function CreateAlarmScreen() {
   };
 
   const handleSave = async () => {
+    Keyboard.dismiss();
     setIsSaving(true);
     try {
       const timeStr = formatTime(selectedDate);
@@ -50,96 +55,118 @@ export default function CreateAlarmScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#0D0D1A" />
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+    >
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <ScrollView
+          style={styles.container}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <StatusBar barStyle="light-content" backgroundColor="#0D0D1A" />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeButton}>
-          <Text style={styles.closeText}>✕</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>New Alarm</Text>
-        <View style={{ width: 44 }} />
-      </View>
+          {/* Header */}
+          <View style={styles.header}>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeButton}>
+              <Text style={styles.closeText}>✕</Text>
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>New Alarm</Text>
+            <View style={{ width: 44 }} />
+          </View>
 
-      {/* Time preview */}
-      <View style={styles.timePreview}>
-        <Text style={styles.timePreviewText}>{to12Hour(formatTime(selectedDate))}</Text>
-        <Text style={styles.timePreviewHint}>Alarm will ring at this time</Text>
-      </View>
+          {/* Time preview */}
+          <View style={styles.timePreview}>
+            <Text style={styles.timePreviewText}>{to12Hour(formatTime(selectedDate))}</Text>
+            <Text style={styles.timePreviewHint}>Alarm will ring at this time</Text>
+          </View>
 
-      {/* Time Picker */}
-      <View style={styles.pickerContainer}>
-        {Platform.OS === 'android' && !showPicker && (
-          <TouchableOpacity
-            style={styles.androidPickerButton}
-            onPress={() => setShowPicker(true)}
-          >
-            <Text style={styles.androidPickerButtonText}>
-              🕐  {to12Hour(formatTime(selectedDate))}
+          {/* Time Picker */}
+          <View style={styles.pickerContainer}>
+            {Platform.OS === 'android' && !showPicker && (
+              <TouchableOpacity
+                style={styles.androidPickerButton}
+                onPress={() => setShowPicker(true)}
+              >
+                <Text style={styles.androidPickerButtonText}>
+                  🕐  {to12Hour(formatTime(selectedDate))}
+                </Text>
+                <Text style={styles.androidPickerSubtext}>Tap to change time</Text>
+              </TouchableOpacity>
+            )}
+
+            {showPicker && (
+              <DateTimePicker
+                value={selectedDate}
+                mode="time"
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={handleDateChange}
+                themeVariant="dark"
+                textColor="#FFFFFF"
+                style={styles.picker}
+              />
+            )}
+          </View>
+
+          {/* Label input */}
+          <View style={styles.labelSection}>
+            <Text style={styles.sectionLabel}>Label</Text>
+            <TextInput
+              style={styles.labelInput}
+              placeholder="e.g. Morning Wake-up"
+              placeholderTextColor="#4A4A6A"
+              value={label}
+              onChangeText={setLabel}
+              maxLength={40}
+              returnKeyType="done"
+              onSubmitEditing={Keyboard.dismiss}
+              autoCorrect={false}
+            />
+          </View>
+
+          {/* AI note */}
+          <View style={styles.aiNote}>
+            <Text style={styles.aiNoteIcon}>🤖</Text>
+            <Text style={styles.aiNoteText}>
+              This alarm will only stop when the AI detects your{' '}
+              <Text style={styles.aiNoteHighlight}>bathroom</Text> via the camera.
             </Text>
-            <Text style={styles.androidPickerSubtext}>Tap to change time</Text>
+          </View>
+
+          {/* Save button */}
+          <TouchableOpacity
+            style={[styles.saveButton, isSaving && styles.saveButtonDisabled]}
+            onPress={handleSave}
+            disabled={isSaving}
+            activeOpacity={0.85}
+          >
+            {isSaving ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.saveButtonText}>Save Alarm</Text>
+            )}
           </TouchableOpacity>
-        )}
-
-        {showPicker && (
-          <DateTimePicker
-            value={selectedDate}
-            mode="time"
-            display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-            onChange={handleDateChange}
-            themeVariant="dark"
-            textColor="#FFFFFF"
-            style={styles.picker}
-          />
-        )}
-      </View>
-
-      {/* Label input */}
-      <View style={styles.labelSection}>
-        <Text style={styles.sectionLabel}>Label</Text>
-        <TextInput
-          style={styles.labelInput}
-          placeholder="e.g. Morning Wake-up"
-          placeholderTextColor="#4A4A6A"
-          value={label}
-          onChangeText={setLabel}
-          maxLength={40}
-          returnKeyType="done"
-          autoCorrect={false}
-        />
-      </View>
-
-      {/* AI note */}
-      <View style={styles.aiNote}>
-        <Text style={styles.aiNoteIcon}>🤖</Text>
-        <Text style={styles.aiNoteText}>
-          This alarm will only stop when the AI detects your bedroom (confidence {'>'} 80%)
-        </Text>
-      </View>
-
-      {/* Save button */}
-      <TouchableOpacity
-        style={[styles.saveButton, isSaving && styles.saveButtonDisabled]}
-        onPress={handleSave}
-        disabled={isSaving}
-        activeOpacity={0.85}
-      >
-        {isSaving ? (
-          <ActivityIndicator color="#FFFFFF" />
-        ) : (
-          <Text style={styles.saveButtonText}>Save Alarm</Text>
-        )}
-      </TouchableOpacity>
-    </View>
+        </ScrollView>
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+    backgroundColor: '#0D0D1A',
+  },
   container: {
     flex: 1,
     backgroundColor: '#0D0D1A',
+  },
+  scrollContent: {
     paddingTop: Platform.OS === 'ios' ? 60 : 20,
+    paddingBottom: 40,
   },
   header: {
     flexDirection: 'row',
@@ -232,10 +259,9 @@ const styles = StyleSheet.create({
   aiNote: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    paddingHorizontal: 24,
+    marginHorizontal: 24,
     marginBottom: 32,
     backgroundColor: '#1A1A2E',
-    marginHorizontal: 24,
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
@@ -251,6 +277,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#7C7C9A',
     lineHeight: 20,
+  },
+  aiNoteHighlight: {
+    color: '#6C63FF',
+    fontWeight: '600',
   },
   saveButton: {
     marginHorizontal: 24,
