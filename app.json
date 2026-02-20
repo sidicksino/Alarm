@@ -46,7 +46,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Bedroom Alarm to access your camera to detect your bedroom."
+          "cameraPermission": "Allow Bathroom Alarm to access your camera to detect your bathroom."
         }
       ],
       [
@@ -59,7 +59,7 @@
           ]
         }
       ],
-      "expo-av"
+      "expo-audio"
     ],
     "extra": {
       "eas": {
