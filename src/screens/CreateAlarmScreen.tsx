@@ -20,6 +20,7 @@ import {
 } from 'react-native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { createAlarm } from '../services/AlarmService';
 import { formatTime, to12Hour } from '../utils/timeUtils';
 import { CreateAlarmNavigationProp } from '../navigation/AppNavigator';
@@ -138,16 +139,23 @@ export default function CreateAlarmScreen() {
 
           {/* Save button */}
           <TouchableOpacity
-            style={[styles.saveButton, isSaving && styles.saveButtonDisabled]}
+            style={[styles.saveButtonContainer, isSaving && styles.saveButtonDisabled]}
             onPress={handleSave}
             disabled={isSaving}
             activeOpacity={0.85}
           >
-            {isSaving ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text style={styles.saveButtonText}>Save Alarm</Text>
-            )}
+            <LinearGradient
+              colors={['#00D2FF', '#3A7BD5']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.saveButton}
+            >
+              {isSaving ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.saveButtonText}>Save Alarm</Text>
+              )}
+            </LinearGradient>
           </TouchableOpacity>
         </ScrollView>
       </TouchableWithoutFeedback>
@@ -158,11 +166,11 @@ export default function CreateAlarmScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: '#0D0D1A',
+    backgroundColor: '#05050A',
   },
   container: {
     flex: 1,
-    backgroundColor: '#0D0D1A',
+    backgroundColor: '#05050A',
   },
   scrollContent: {
     paddingTop: Platform.OS === 'ios' ? 60 : 20,
@@ -172,16 +180,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
     marginBottom: 8,
   },
   closeButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#1A1A2E',
+    backgroundColor: '#111122',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#2A2A45',
   },
   closeText: {
     color: '#7C7C9A',
@@ -190,68 +200,74 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#FFFFFF',
+    letterSpacing: -0.5,
   },
   timePreview: {
     alignItems: 'center',
-    paddingVertical: 24,
+    paddingVertical: 32,
   },
   timePreviewText: {
-    fontSize: 56,
+    fontSize: 64,
     fontWeight: '800',
     color: '#FFFFFF',
-    letterSpacing: -2,
+    letterSpacing: -2.5,
   },
   timePreviewHint: {
     fontSize: 13,
-    color: '#7C7C9A',
-    marginTop: 6,
+    color: '#00D2FF',
+    marginTop: 8,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 1.5,
+    fontWeight: '700',
   },
   pickerContainer: {
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 20,
   },
   picker: {
     width: '100%',
   },
   androidPickerButton: {
-    backgroundColor: '#1A1A2E',
-    borderRadius: 16,
-    padding: 20,
+    backgroundColor: '#111122',
+    borderRadius: 20,
+    padding: 24,
     alignItems: 'center',
     marginHorizontal: 24,
     borderWidth: 1,
     borderColor: '#2A2A45',
+    width: '85%',
   },
   androidPickerButtonText: {
-    fontSize: 28,
-    fontWeight: '700',
+    fontSize: 32,
+    fontWeight: '800',
     color: '#FFFFFF',
+    letterSpacing: -1,
   },
   androidPickerSubtext: {
     fontSize: 13,
-    color: '#7C7C9A',
-    marginTop: 4,
+    color: '#00D2FF',
+    marginTop: 8,
+    fontWeight: '600',
   },
   labelSection: {
     paddingHorizontal: 24,
-    marginBottom: 16,
+    marginBottom: 24,
   },
   sectionLabel: {
     fontSize: 13,
     color: '#7C7C9A',
     textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    marginBottom: 8,
+    letterSpacing: 1,
+    marginBottom: 10,
+    fontWeight: '700',
   },
   labelInput: {
-    backgroundColor: '#1A1A2E',
-    borderRadius: 14,
-    padding: 16,
-    fontSize: 16,
+    backgroundColor: '#111122',
+    borderRadius: 16,
+    padding: 18,
+    fontSize: 17,
     color: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#2A2A45',
@@ -260,47 +276,49 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     marginHorizontal: 24,
-    marginBottom: 32,
-    backgroundColor: '#1A1A2E',
-    borderRadius: 14,
-    padding: 14,
+    marginBottom: 40,
+    backgroundColor: '#111122',
+    borderRadius: 16,
+    padding: 18,
     borderWidth: 1,
     borderColor: '#2A2A45',
   },
   aiNoteIcon: {
-    fontSize: 18,
-    marginRight: 10,
+    fontSize: 20,
+    marginRight: 12,
     marginTop: 1,
   },
   aiNoteText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 14,
     color: '#7C7C9A',
-    lineHeight: 20,
+    lineHeight: 22,
   },
   aiNoteHighlight: {
-    color: '#6C63FF',
-    fontWeight: '600',
+    color: '#00D2FF',
+    fontWeight: '700',
   },
-  saveButton: {
+  saveButtonContainer: {
     marginHorizontal: 24,
-    backgroundColor: '#6C63FF',
-    borderRadius: 18,
-    paddingVertical: 18,
-    alignItems: 'center',
-    shadowColor: '#6C63FF',
+    borderRadius: 20,
+    shadowColor: '#00D2FF',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.4,
-    shadowRadius: 16,
-    elevation: 8,
+    shadowRadius: 20,
+    elevation: 12,
+  },
+  saveButton: {
+    borderRadius: 20,
+    paddingVertical: 20,
+    alignItems: 'center',
   },
   saveButtonDisabled: {
     opacity: 0.7,
   },
   saveButtonText: {
-    fontSize: 17,
-    fontWeight: '700',
+    fontSize: 18,
+    fontWeight: '800',
     color: '#FFFFFF',
-    letterSpacing: 0.3,
+    letterSpacing: 0.5,
   },
 });

@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import * as Notifications from 'expo-notifications';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import {
   deleteAlarm,
@@ -108,7 +109,7 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#0D0D1A" />
+      <StatusBar barStyle="light-content" backgroundColor="#05050A" />
 
       {/* Header */}
       <View style={styles.header}>
@@ -119,10 +120,10 @@ export default function HomeScreen() {
       {/* Alarm list */}
       {alarms.length === 0 ? (
         <View style={styles.emptyState}>
-          <Text style={styles.emptyIcon}>🛏️</Text>
-          <Text style={styles.emptyTitle}>No Alarms Set</Text>
+          <Text style={styles.emptyIcon}>🧬</Text>
+          <Text style={styles.emptyTitle}>System Sleep</Text>
           <Text style={styles.emptySubtitle}>
-            Tap + to add your first bedroom alarm
+            Initialize your first AI wake-up sequence
           </Text>
         </View>
       ) : (
@@ -137,8 +138,15 @@ export default function HomeScreen() {
 
       {/* Floating Action Button */}
       <Animated.View style={[styles.fabContainer, { transform: [{ scale: fabScale }] }]}>
-        <TouchableOpacity style={styles.fab} onPress={animateFab} activeOpacity={0.85}>
-          <Text style={styles.fabIcon}>+</Text>
+        <TouchableOpacity style={styles.fabWrapper} onPress={animateFab} activeOpacity={0.85}>
+          <LinearGradient
+            colors={['#00D2FF', '#3A7BD5']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.fab}
+          >
+            <Text style={styles.fabIcon}>+</Text>
+          </LinearGradient>
         </TouchableOpacity>
       </Animated.View>
     </View>
@@ -164,7 +172,7 @@ function AlarmCard({ alarm, onToggle, onDelete }: AlarmCardProps) {
     Animated.timing(scale, { toValue: 1, duration: 80, useNativeDriver: true }).start();
 
   return (
-    <Animated.View style={[styles.card, !alarm.enabled && styles.cardDisabled, { transform: [{ scale }] }]}>
+    <Animated.View style={[styles.cardWrapper, { transform: [{ scale }] }]}>
       <TouchableOpacity
         activeOpacity={1}
         onPressIn={handlePressIn}
@@ -172,18 +180,24 @@ function AlarmCard({ alarm, onToggle, onDelete }: AlarmCardProps) {
         onLongPress={onDelete}
         style={styles.cardTouchable}
       >
-        <View style={styles.cardLeft}>
-          <Text style={[styles.cardTime, !alarm.enabled && styles.cardTimeDisabled]}>
-            {to12Hour(alarm.time)}
-          </Text>
-          <Text style={styles.cardLabel}>{alarm.label || 'Alarm'}</Text>
-          {alarm.enabled && (
-            <View style={styles.activeIndicator}>
-              <View style={styles.activeIndicatorDot} />
-              <Text style={styles.activeIndicatorText}>Active</Text>
-            </View>
-          )}
-        </View>
+        <LinearGradient
+          colors={alarm.enabled ? ['#1A1A2E', '#111122'] : ['#14141E', '#0D0D16']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.card, !alarm.enabled && styles.cardDisabled, alarm.enabled && styles.cardActive]}
+        >
+          <View style={styles.cardLeft}>
+            <Text style={[styles.cardTime, !alarm.enabled && styles.cardTimeDisabled]}>
+              {to12Hour(alarm.time)}
+            </Text>
+            <Text style={styles.cardLabel}>{alarm.label || 'Alarm'}</Text>
+            {alarm.enabled && (
+              <View style={styles.activeIndicator}>
+                <View style={styles.activeIndicatorDot} />
+                <Text style={styles.activeIndicatorText}>Active</Text>
+              </View>
+            )}
+          </View>
 
         {/* Toggle switch */}
         <TouchableOpacity onPress={onToggle} style={styles.toggleContainer}>
@@ -191,6 +205,7 @@ function AlarmCard({ alarm, onToggle, onDelete }: AlarmCardProps) {
             <View style={[styles.toggleThumb, alarm.enabled && styles.toggleThumbOn]} />
           </View>
         </TouchableOpacity>
+        </LinearGradient>
       </TouchableOpacity>
     </Animated.View>
   );
@@ -203,29 +218,30 @@ function AlarmCard({ alarm, onToggle, onDelete }: AlarmCardProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0D0D1A',
+    backgroundColor: '#05050A', // Deeper tech black
   },
   header: {
     paddingTop: Platform.OS === 'ios' ? 60 : 40,
-    paddingHorizontal: 24,
+    paddingHorizontal: 28,
     paddingBottom: 24,
-    backgroundColor: '#0D0D1A',
+    backgroundColor: '#05050A',
   },
   headerTitle: {
-    fontSize: 32,
+    fontSize: 34,
     fontWeight: '800',
     color: '#FFFFFF',
-    letterSpacing: -0.5,
+    letterSpacing: -1,
   },
   headerSubtitle: {
-    fontSize: 14,
-    color: '#7C7C9A',
-    marginTop: 4,
-    letterSpacing: 0.5,
+    fontSize: 13,
+    color: '#00D2FF', // Tech cyan
+    marginTop: 6,
+    letterSpacing: 2,
+    fontWeight: '700',
     textTransform: 'uppercase',
   },
   listContent: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     paddingBottom: 100,
   },
   emptyState: {
@@ -236,13 +252,15 @@ const styles = StyleSheet.create({
   },
   emptyIcon: {
     fontSize: 64,
-    marginBottom: 16,
+    marginBottom: 20,
+    opacity: 0.8,
   },
   emptyTitle: {
-    fontSize: 22,
-    fontWeight: '700',
+    fontSize: 24,
+    fontWeight: '800',
     color: '#FFFFFF',
     marginBottom: 8,
+    letterSpacing: -0.5,
   },
   emptySubtitle: {
     fontSize: 15,
@@ -252,103 +270,130 @@ const styles = StyleSheet.create({
   },
   fabContainer: {
     position: 'absolute',
-    bottom: 36,
-    right: 24,
+    bottom: 40,
+    right: 28,
+  },
+  fabWrapper: {
+    shadowColor: '#00D2FF',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.4,
+    shadowRadius: 20,
+    elevation: 12,
   },
   fab: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: '#6C63FF',
+    width: 66,
+    height: 66,
+    borderRadius: 33,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#6C63FF',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.5,
-    shadowRadius: 16,
-    elevation: 10,
   },
   fabIcon: {
-    fontSize: 32,
+    fontSize: 36,
     color: '#FFFFFF',
     fontWeight: '300',
-    lineHeight: 36,
+    lineHeight: 40,
   },
   // Alarm Card
+  cardWrapper: {
+    marginBottom: 16,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.5,
+    shadowRadius: 15,
+    elevation: 8,
+  },
   card: {
-    backgroundColor: '#1A1A2E',
-    borderRadius: 20,
-    marginBottom: 12,
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: '#2A2A45',
     overflow: 'hidden',
-  },
-  cardDisabled: {
-    opacity: 0.55,
-  },
-  cardTouchable: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 20,
+    padding: 24,
+  },
+  cardActive: {
+    borderColor: '#3A7BD5', // Subtle neon border when active
+  },
+  cardDisabled: {
+    opacity: 0.6,
+  },
+  cardTouchable: {
+    width: '100%',
   },
   cardLeft: {
     flex: 1,
   },
   cardTime: {
-    fontSize: 36,
-    fontWeight: '700',
+    fontSize: 42,
+    fontWeight: '800',
     color: '#FFFFFF',
-    letterSpacing: -1,
+    letterSpacing: -1.5,
   },
   cardTimeDisabled: {
-    color: '#7C7C9A',
+    color: '#5C5C7A',
   },
   cardLabel: {
-    fontSize: 14,
+    fontSize: 15,
     color: '#7C7C9A',
-    marginTop: 2,
+    fontWeight: '500',
+    marginTop: 4,
+    letterSpacing: 0.3,
   },
   activeIndicator: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: 10,
   },
   activeIndicatorDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#00E676',
-    marginRight: 6,
+    backgroundColor: '#00D2FF',
+    marginRight: 8,
+    shadowColor: '#00D2FF',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 4,
   },
   activeIndicatorText: {
     fontSize: 12,
-    color: '#00E676',
-    fontWeight: '600',
+    color: '#00D2FF',
+    fontWeight: '700',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
   },
   // Toggle switch
   toggleContainer: {
-    padding: 4,
+    padding: 6,
   },
   toggle: {
-    width: 52,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: '#2A2A45',
+    width: 54,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#1C1C2D',
     padding: 3,
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#2A2A45',
   },
   toggleOn: {
-    backgroundColor: '#6C63FF',
+    backgroundColor: '#0A2540', // Deep tech blue
+    borderColor: '#00D2FF',
   },
   toggleThumb: {
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#5C5C7A',
     alignSelf: 'flex-start',
   },
   toggleThumbOn: {
+    backgroundColor: '#00D2FF',
     alignSelf: 'flex-end',
+    shadowColor: '#00D2FF',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 6,
   },
 });

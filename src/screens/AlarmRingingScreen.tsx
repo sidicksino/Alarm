@@ -17,6 +17,8 @@ import {
   Platform,
 } from 'react-native';
 import { CameraView, CameraType } from 'expo-camera';
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 
 import { playAlarmSound, stopAlarmSound } from '../services/SoundService';
@@ -204,8 +206,8 @@ export default function AlarmRingingScreen() {
         </View>
       )}
 
-      {/* Dark overlay */}
-      <View style={styles.overlay} />
+      {/* Glassmorphism Dark overlay */}
+      <BlurView intensity={80} tint="dark" style={styles.overlay} />
 
       {/* Main content */}
       <View style={styles.content}>
@@ -251,14 +253,18 @@ export default function AlarmRingingScreen() {
           <View style={styles.confidenceContainer}>
             <View style={styles.confidenceBar}>
               <Animated.View
-                style={[
-                  styles.confidenceFill,
-                  {
-                    width: `${Math.min(confidence * 100, 100)}%`,
-                    backgroundColor: confidence >= 0.45 ? '#00E676' : '#6C63FF',
-                  },
-                ]}
-              />
+                style={{
+                  width: `${Math.min(confidence * 100, 100)}%`,
+                  height: '100%',
+                }}
+              >
+                <LinearGradient
+                  colors={confidence >= 0.25 ? ['#00E676', '#30FF90'] : ['#3A7BD5', '#00D2FF']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.confidenceFill}
+                />
+              </Animated.View>
             </View>
             <Text style={styles.confidenceLabel}>
               {(confidence * 100).toFixed(1)}% bathroom score
@@ -288,6 +294,11 @@ export default function AlarmRingingScreen() {
         ]}
         pointerEvents="none"
       >
+        <BlurView intensity={50} tint="dark" style={StyleSheet.absoluteFill} />
+        <LinearGradient
+          colors={['rgba(0,230,118,0.2)', 'rgba(0,0,0,0)']}
+          style={StyleSheet.absoluteFill}
+        />
         <Animated.View
           style={[
             styles.successContent,
@@ -329,7 +340,7 @@ const styles = StyleSheet.create({
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.72)',
+    backgroundColor: 'rgba(5, 5, 10, 0.4)', // Slightly tint under the blur
   },
   content: {
     flex: 1,
@@ -340,23 +351,41 @@ const styles = StyleSheet.create({
   },
   alarmIconContainer: {
     marginBottom: 20,
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: 'rgba(0, 210, 255, 0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 210, 255, 0.3)',
+    shadowColor: '#00D2FF',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 20,
   },
   alarmIcon: {
-    fontSize: 80,
+    fontSize: 64,
   },
   titleText: {
-    fontSize: 42,
+    fontSize: 48,
     fontWeight: '900',
     color: '#FFFFFF',
-    letterSpacing: -1,
+    letterSpacing: -1.5,
     marginBottom: 12,
+    textShadowColor: 'rgba(0, 210, 255, 0.6)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 10,
   },
   instructionText: {
-    fontSize: 20,
-    color: '#B0B0CA',
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#7C7C9A',
     textAlign: 'center',
-    lineHeight: 30,
-    marginBottom: 36,
+    lineHeight: 28,
+    marginBottom: 40,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
   },
   statusBadge: {
     flexDirection: 'row',
@@ -364,10 +393,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 50,
-    borderWidth: 1.5,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    marginBottom: 20,
-    maxWidth: '90%',
+    borderWidth: 1,
+    backgroundColor: 'rgba(10, 15, 30, 0.6)',
+    marginBottom: 24,
+    maxWidth: '95%',
+    shadowColor: '#00D2FF',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
   },
   statusDot: {
     width: 8,
@@ -400,34 +433,44 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#7C7C9A',
   },
-  // Success overlay
   successOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   successContent: {
     alignItems: 'center',
     padding: 40,
-    backgroundColor: 'rgba(0,0,0,0.8)',
+    backgroundColor: 'rgba(10, 15, 30, 0.85)',
     borderRadius: 32,
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: '#00E676',
+    shadowColor: '#00E676',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 30,
+    elevation: 20,
   },
   successIcon: {
     fontSize: 72,
-    marginBottom: 16,
+    marginBottom: 20,
   },
   successTitle: {
-    fontSize: 28,
-    fontWeight: '800',
+    fontSize: 32,
+    fontWeight: '900',
     color: '#00E676',
     marginBottom: 8,
+    letterSpacing: -0.5,
+    textShadowColor: 'rgba(0, 230, 118, 0.5)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 15,
   },
   successSubtitle: {
-    fontSize: 20,
+    fontSize: 18,
+    fontWeight: '600',
     color: '#FFFFFF',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
   },
   // Manual dismiss button (appears after 45s)
   manualDismissButton: {
