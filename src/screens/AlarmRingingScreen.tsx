@@ -32,6 +32,8 @@ export default function AlarmRingingScreen() {
   const cameraRef = useRef<CameraView>(null);
   const detectionIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const mountTimeRef = useRef<number>(Date.now());
+  // Guard: prevents detection from running after the alarm has been dismissed
+  const isDetectingRef = useRef<boolean>(false);
 
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean>(false);
   const [detectionState, setDetectionState] = useState<DetectionState>('loading');
@@ -64,7 +66,10 @@ export default function AlarmRingingScreen() {
 
   /** Play success animation, stop alarm, then navigate home */
   const handleBedroomDetected = useCallback(async () => {
-    // Stop interval immediately
+    // Flip guard FIRST — stops any concurrent runDetection calls immediately
+    isDetectingRef.current = false;
+
+    // Stop interval
     if (detectionIntervalRef.current) {
       clearInterval(detectionIntervalRef.current);
       detectionIntervalRef.current = null;
@@ -94,7 +99,8 @@ export default function AlarmRingingScreen() {
 
   /** Run one inference cycle using a captured JPEG from the camera */
   const runDetection = useCallback(async () => {
-    if (!cameraRef.current || !isModelReady()) return;
+    // Bail out if detection has been stopped (alarm dismissed or unmounting)
+    if (!isDetectingRef.current || !cameraRef.current || !isModelReady()) return;
 
     try {
       // Capture a low-res frame from the camera (JPEG, 30% quality)
@@ -143,7 +149,8 @@ export default function AlarmRingingScreen() {
         setDetectionLabel('Detecting…');
         startPulseAnimation();
 
-        // 4. Start detection interval
+        // 4. Enable guard and start detection interval
+        isDetectingRef.current = true;
         detectionIntervalRef.current = setInterval(runDetection, DETECTION_INTERVAL_MS);
       } catch (error) {
         console.error('[AlarmRinging] Initialization error:', error);
@@ -166,6 +173,7 @@ export default function AlarmRingingScreen() {
 
     return () => {
       isMounted = false;
+      isDetectingRef.current = false; // stop in-flight detection on unmount
       if (detectionIntervalRef.current) clearInterval(detectionIntervalRef.current);
       clearTimeout(dismissTimer);
       clearInterval(elapsedTimer);
